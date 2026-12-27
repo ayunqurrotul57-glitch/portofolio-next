@@ -14,11 +14,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
+  metadataBase: new URL("https://portofolio-next-ayun-smkn1.vercel.app"),
   title: {
-    default: "Qurrotul A'yun | Portofolio",
+    default: "  Qurrotul A'yun | Portofolio",
     template: "%s | Qurrotul A'yun",
   },
-  description: "Portofolio Qurrotul A'yun, siswi SMKN 1 Bangil calon Junior Web Developer.",
+  description: "Portofolio Qurrotul A'yun, siswi SMKN 1 Bangil calon Junior Web Developer di Kelas Industri UBIG.",
+  openGraph: {
+    title: "Qurrotul A'yun | Portofolio",
+    description: "Portofolio Qurrotul A'yun, siswi SMKN 1 Bangil calon Junior Web Developer di Kelas Industri UBIG.",
+    siteName: "Portofolio Qurrotul A'yun",
+    locale: "id_ID",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }) {

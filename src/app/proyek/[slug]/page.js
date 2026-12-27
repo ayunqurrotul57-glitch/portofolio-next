@@ -6,15 +6,37 @@ import { Separator } from "@/components/ui/separator";
 import { supabase } from "@/lib/supabase";
 
 async function ambilProyek(slug) {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("projects")
     .select("*")
     .eq("slug", slug)
     .single();
+
+  if (error) return null;
   return data;
 }
 
-export default async function DetailProyek({ params }) {
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const item = await ambilProyek(slug);
+
+  if (!item) {
+    return { title: "Proyek tidak ditemukan" };
+  }
+
+  return {
+    title: item.judul,
+    description: item.deskripsi,
+    openGraph: {
+      title: item.judul,
+      description: item.deskripsi,
+      url: `/proyek/${slug}`,
+      type: "article",
+    },
+  };
+}
+
+export default async function DetailProyekPage({ params }) {
   const { slug } = await params;
   const item = await ambilProyek(slug);
 
@@ -22,16 +44,23 @@ export default async function DetailProyek({ params }) {
     notFound();
   }
 
-  const fitur = typeof item.fitur === "string" ? JSON.parse(item.fitur) : (item.fitur || []);
+  let fitur = [];
+  try {
+    fitur = typeof item.fitur === "string" ? JSON.parse(item.fitur) : (item.fitur || []);
+  } catch {
+    fitur = [];
+  }
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
       <Link href="/proyek" className="text-sm font-semibold text-primary hover:underline">
         &larr; Kembali ke daftar proyek
       </Link>
-      
-      <h1 className="mt-4 text-3xl font-bold text-primary md:text-4xl">{item.judul}</h1>
-      
+
+      <h1 className="mt-4 text-3xl font-bold text-primary md:text-4xl">
+        {item.judul}
+      </h1>
+
       <div className="mt-3 flex items-center gap-3">
         <Badge>{item.kategori}</Badge>
         <span className="text-muted-foreground">Dibuat di {item.minggu}</span>
