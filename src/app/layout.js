@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
   variable: "--font-sans",
@@ -19,10 +20,12 @@ export const metadata = {
     default: "  Qurrotul A'yun | Portofolio",
     template: "%s | Qurrotul A'yun",
   },
-  description: "Portofolio Qurrotul A'yun, siswi SMKN 1 Bangil calon Junior Web Developer di Kelas Industri UBIG.",
+  description:
+    "Portofolio Qurrotul A'yun, siswi SMKN 1 Bangil calon Junior Web Developer di Kelas Industri UBIG.",
   openGraph: {
     title: "Qurrotul A'yun | Portofolio",
-    description: "Portofolio Qurrotul A'yun, siswi SMKN 1 Bangil calon Junior Web Developer di Kelas Industri UBIG.",
+    description:
+      "Portofolio Qurrotul A'yun, siswi SMKN 1 Bangil calon Junior Web Developer di Kelas Industri UBIG.",
     siteName: "Portofolio Qurrotul A'yun",
     locale: "id_ID",
     type: "website",
@@ -31,14 +34,16 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" className={`${geistSans.variable} ${geistMono.variable} h-full`}>
+    <html
+      lang="id"
+      className={`${geistSans.variable} ${geistMono.variable} h-full`}
+    >
       <body className="min-h-full flex flex-col">
         <Navbar />
-        <div className="flex-grow">
-          {children}
-        </div>
+        <div className="flex-grow">{children}</div>
         <Footer />
+        <Toaster position="top-center" />
       </body>
     </html>
-  )
-};
+  );
+}
