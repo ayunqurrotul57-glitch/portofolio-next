@@ -6,14 +6,30 @@ import { Separator } from "@/components/ui/separator";
 import { supabase } from "@/lib/supabase";
 
 async function ambilProyek(slug) {
+  // 1. Cari slug yang persis sama
   const { data, error } = await supabase
     .from("projects")
     .select("*")
     .eq("slug", slug)
-    .single();
+    .maybeSingle();
 
-  if (error) return null;
-  return data;
+  if (data) return data;
+
+  // 2. Kalau tidak ada, cari slug yang mengandung kata tersebut
+  // Contoh: buka /proyek/buku-tamu, di DB slug-nya "buku-tamu-digital"
+  const { data: mirip } = await supabase
+    .from("projects")
+    .select("*")
+    .ilike("slug", `%${slug}%`)
+    .limit(1)
+    .maybeSingle();
+
+  if (mirip) return mirip;
+
+  if (error) {
+    console.error("ERROR AMBIL PROYEK:", error.message);
+  }
+  return null;
 }
 
 export async function generateMetadata({ params }) {
@@ -30,7 +46,7 @@ export async function generateMetadata({ params }) {
     openGraph: {
       title: item.judul,
       description: item.deskripsi,
-      url: `/proyek/${slug}`,
+      url: `/proyek/${item.slug || slug}`,
       type: "article",
     },
   };
@@ -46,14 +62,20 @@ export default async function DetailProyekPage({ params }) {
 
   let fitur = [];
   try {
-    fitur = typeof item.fitur === "string" ? JSON.parse(item.fitur) : (item.fitur || []);
+    fitur =
+      typeof item.fitur === "string"
+        ? JSON.parse(item.fitur)
+        : item.fitur || [];
   } catch {
     fitur = [];
   }
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <Link href="/proyek" className="text-sm font-semibold text-primary hover:underline">
+      <Link
+        href="/proyek"
+        className="text-sm font-semibold text-primary hover:underline"
+      >
         &larr; Kembali ke daftar proyek
       </Link>
 
@@ -65,15 +87,6 @@ export default async function DetailProyekPage({ params }) {
         <Badge>{item.kategori}</Badge>
         <span className="text-muted-foreground">Dibuat di {item.minggu}</span>
       </div>
-
-      <Image
-        src={item.gambar_url}
-        alt={`Tangkapan layar ${item.judul}`}
-        width={640}
-        height={420}
-        loading="eager"
-        className="mt-6 h-auto w-full rounded-xl border border-border"
-      />
 
       <p className="mt-6 text-lg">{item.deskripsi}</p>
 
